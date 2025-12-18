@@ -1,0 +1,31 @@
+nohup: ignoring input
+10.5.159.133 - - [27/Nov/2025 11:33:54] "GET / HTTP/1.1" 200 -
+10.5.159.133 - - [27/Nov/2025 11:33:54] "GET /instruments_catalog.yaml HTTP/1.1" 304 -
+10.5.159.133 - - [27/Nov/2025 11:33:54] "GET /ports_config.yaml HTTP/1.1" 304 -
+10.5.159.133 - - [27/Nov/2025 11:33:54] "GET /ports_limits.yaml HTTP/1.1" 304 -
+10.5.159.133 - - [27/Nov/2025 11:41:35] "GET / HTTP/1.1" 200 -
+10.5.159.133 - - [27/Nov/2025 11:41:35] "GET /instruments_catalog.yaml HTTP/1.1" 200 -
+10.5.159.133 - - [27/Nov/2025 11:41:35] "GET /ports_config.yaml HTTP/1.1" 200 -
+10.5.159.133 - - [27/Nov/2025 11:41:35] "GET /ports_limits.yaml HTTP/1.1" 304 -
+10.5.159.149 - - [27/Nov/2025 11:44:56] "GET / HTTP/1.1" 200 -
+10.5.159.149 - - [27/Nov/2025 11:44:56] "GET /ports_config.yaml HTTP/1.1" 200 -
+10.5.159.149 - - [27/Nov/2025 11:44:56] "GET /instruments_catalog.yaml HTTP/1.1" 200 -
+10.5.159.149 - - [27/Nov/2025 11:44:56] "GET /ports_limits.yaml HTTP/1.1" 200 -
+10.5.159.149 - - [27/Nov/2025 11:44:56] code 404, message File not found
+10.5.159.149 - - [27/Nov/2025 11:44:56] "GET /favicon.ico HTTP/1.1" 404 -
+10.5.159.153 - - [27/Nov/2025 12:09:12] "GET / HTTP/1.1" 200 -
+10.5.159.153 - - [27/Nov/2025 12:09:12] "GET /instruments_catalog.yaml HTTP/1.1" 200 -
+10.5.159.153 - - [27/Nov/2025 12:09:12] "GET /ports_config.yaml HTTP/1.1" 200 -
+10.5.159.153 - - [27/Nov/2025 12:09:12] "GET /ports_limits.yaml HTTP/1.1" 200 -
+10.5.159.153 - - [27/Nov/2025 12:09:12] code 404, message File not found
+10.5.159.153 - - [27/Nov/2025 12:09:12] "GET /favicon.ico HTTP/1.1" 404 -
+10.5.159.146 - - [27/Nov/2025 12:38:41] "GET / HTTP/1.1" 200 -
+10.5.159.146 - - [27/Nov/2025 12:38:42] "GET /instruments_catalog.yaml HTTP/1.1" 200 -
+10.5.159.146 - - [27/Nov/2025 12:38:42] "GET /ports_config.yaml HTTP/1.1" 200 -
+10.5.159.146 - - [27/Nov/2025 12:38:42] "GET /ports_limits.yaml HTTP/1.1" 200 -
+10.5.159.146 - - [27/Nov/2025 12:38:43] code 404, message File not found
+10.5.159.146 - - [27/Nov/2025 12:38:43] "GET /favicon.ico HTTP/1.1" 404 -
+10.6.144.229 - - [28/Nov/2025 07:39:58] "GET / HTTP/1.1" 304 -
+10.6.144.229 - - [28/Nov/2025 07:39:58] "GET /instruments_catalog.yaml HTTP/1.1" 304 -
+10.6.144.229 - - [28/Nov/2025 07:39:58] "GET /ports_config.yaml HTTP/1.1" 304 -
+10.6.144.229 - - [28/Nov/2025 07:39:58] "GET /ports_limits.yaml HTTP/1.1" 304 -

@@ -1,0 +1,45 @@
+ports:
+  '1':
+    action: LOG_ONLY
+    trip_delay_ms: 0
+    profiles:
+      v48:
+        undervolt: 40
+        overvolt: 58
+        overcurrent_a: 1.8
+        hard_overcurrent_a: 2.5
+
+  '2':
+    action: DISABLE_PORT
+    trip_delay_ms: 500
+    profiles:
+      v12:
+        undervolt: 11.9
+        overvolt: 13
+        overcurrent_a: 2
+        hard_overcurrent_a: 3
+      v48:
+        undervolt: 40
+        overvolt: 58
+        overcurrent_a: 2
+        hard_overcurrent_a: 3
+
+  '3':
+    action: DISABLE_PORT
+    trip_delay_ms: 1000
+    profiles:
+      v24:
+        undervolt: 20
+        overvolt: 28
+        overcurrent_a: 1.5
+        hard_overcurrent_a: 2.5
+
+  '4':
+    action: LOG_ONLY
+    trip_delay_ms: 0
+    profiles:
+      v48:
+        undervolt: 40
+        overvolt: 58
+        overcurrent_a: 1.8
+        hard_overcurrent_a: 2.5

@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <title>Demo OBSEA3 — Catàleg + Ports (multi-càmeres i lander)</title>
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: dark;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #020617; /* més fosc, menys soroll */
+      color: #e5e7eb;
+    }
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    h1, h2, h3 {
+      margin: 0 0 8px;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 4px;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin-top: 8px;
+    }
+    p {
+      margin: 4px 0 8px;
+      color: #cbd5f5;
+      font-size: 0.9rem;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      margin-left: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #e5e7eb;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr);
+      gap: 20px;
+      margin-top: 20px;
+    }
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .card {
+      border-radius: 18px;
+      padding: 16px 16px 14px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #020617;
+      box-shadow: 0 18px 40px rgba(15,23,42,.9);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.4;
+      pointer-events: none;
+      background: radial-gradient(circle at top left, rgba(148,163,184,0.35), transparent 60%);
+      mix-blend-mode: screen;
+    }
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+    /* colors específics per secció */
+    .card.catalog { border-color: #22d3ee; }
+    .card.catalog::before {
+      background: radial-gradient(circle at top left, rgba(34,211,238,0.4), transparent 60%);
+    }
+    .card.ports { border-color: #fb923c; }
+    .card.ports::before {
+      background: radial-gradient(circle at top left, rgba(251,146,60,0.4), transparent 60%);
+    }
+    .card.yaml { border-color: #a855f7; }
+    .card.yaml::before {
+      background: radial-gradient(circle at top left, rgba(168,85,247,0.45), transparent 60%);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .pill {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: #e5e7eb;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .pill.soft {
+      background: rgba(15, 23, 42, 0.3);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 12px;
+    }
+    @media (max-width: 700px) {
+      .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .inst-category-group {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.4);
+    }
+    .inst-category-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #e5e7eb;
+      margin-bottom: 4px;
+    }
+    .inst-card {
+      padding: 6px 8px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      background: #020617;
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .inst-title-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .inst-visible-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #f9fafb;
+    }
+    .inst-code {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    .inst-meta {
+      font-size: 0.75rem;
+      color: #a5b4fc;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .inst-meta span {
+      white-space: nowrap;
+    }
+    .inst-location {
+      font-size: 0.72rem;
+      color: #9ca3af;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15,23,42,0.7);
+      margin-left: 6px;
+    }
+    .chip small {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    th, td {
+      padding: 6px 4px;
+      text-align: left;
+    }
+    th {
+      font-weight: 500;
+      color: #e5e7eb;
+      border-bottom: 1px solid rgba(148,163,184,0.8);
+      white-space: nowrap;
+      background: rgba(15,23,42,0.9);
+    }
+    tr:nth-child(odd) td {
+      background: rgba(15,23,42,0.75);
+    }
+    tr:nth-child(even) td {
+      background: rgba(15,23,42,0.45);
+    }
+    td.mode-badge {
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+    .mode-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(74, 222, 128, 0.6);
+      font-size: 0.7rem;
+      background: rgba(22,163,74,0.15);
+    }
+    .mode-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+    .proto-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(96,165,250,0.7);
+      font-size: 0.7rem;
+      background: rgba(15,23,42,0.9);
+      white-space: nowrap;
+    }
+    .small-mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.7rem;
+    }
+    details {
+      margin-top: 8px;
+      font-size: 0.75rem;
+    }
+    summary {
+      cursor: pointer;
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+    pre {
+      background: #020617;
+      border-radius: 10px;
+      padding: 8px;
+      overflow-x: auto;
+      border: 1px solid rgba(55,65,81,0.9);
+      font-size: 0.72rem;
+      line-height: 1.35;
+    }
+    .legend {
+      margin-top: 8px;
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-right: 12px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+    }
+    .dot.green { background: #22c55e; }
+    .dot.amber { background: #f59e0b; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>Demo OBSEA3 · Catàleg central + ports (multi-càmeres i lander)</h1>
+    <p>
+      Aquesta demo mostra la idea de separar:
+      <span class="tag">CATÀLEG D'INSTRUMENTS (WEB SARTI)</span>
+      i
+      <span class="tag">CONFIGURACIÓ DE PORTS (WEB OBSEA3)</span><br/>
+      Els blocs estan diferenciats per color: turquesa (catàleg), taronja (ports) i lila (YAML).
+    </p>
+
+    <div class="layout">
+      <section class="card catalog">
+        <div class="card-inner">
+          <div class="card-header">
+            <h2>1 · Catàleg d'instruments</h2>
+            <span class="pill">Font: instruments_catalog.yaml</span>
+          </div>
+          <p>La WEB SARTI manté el catàleg oficial: codi tècnic, nom visible, categoria, fabricant, SN, on està instal·lat i, si cal, múltiples interfícies (IP/serial).</p>
+          <div id="catalog-view">
+            Carregant catàleg...
+          </div>
+        </div>
+      </section>
+
+      <section class="card ports">
+        <div class="card-inner">
+          <div class="card-header">
+            <h2>2 · Ports OBSEA3 (config + límits)</h2>
+            <span class="pill soft">Font: ports_config.yaml + ports_limits.yaml</span>
+          </div>
+          <p>La WEB OBSEA3 només pot assignar instruments del catàleg. Cada port té el seu mode de tensió, accions de protecció i el driver/protocol que utilitza.</p>
+          <div id="ports-view">
+            Carregant ports...
+          </div>
+          <div class="legend">
+            <span><span class="dot green"></span> <strong>Mode</strong>: tensió de treball (12V / 24V / 48V)</span>
+            <span><span class="dot amber"></span> <strong>Acció</strong>: què fer si hi ha sobrecàrrega (LOG_ONLY / DISABLE_PORT)</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section style="margin-top:24px;" class="card yaml">
+      <div class="card-inner">
+        <div class="card-header">
+          <h2>3 · Fitxers YAML originals (per comentar !!!!!!!!!!!)</h2>
+          <span class="pill soft">Esquema de treball proposat</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <h3 style="font-size:0.9rem;margin-bottom:4px;">Catàleg d'instruments</h3>
+            <details open>
+              <summary>instruments_catalog.yaml</summary>
+              <pre id="yaml-catalog"></pre>
+            </details>
+          </div>
+          <div>
+            <h3 style="font-size:0.9rem;margin-bottom:4px;">Config de ports + límits</h3>
+            <details open>
+              <summary>ports_config.yaml</summary>
+              <pre id="yaml-ports"></pre>
+            </details>
+            <details>
+              <summary>ports_limits.yaml</summary>
+              <pre id="yaml-limits"></pre>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function groupByCategory(instruments) {
+      const groups = {};
+      for (const inst of instruments) {
+        const cat = inst.category || "other";
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push(inst);
+      }
+      return groups;
+    }
+
+    function createCatalogView(catalog) {
+      const container = document.getElementById("catalog-view");
+      container.innerHTML = "";
+      const groups = groupByCategory(catalog.instruments || []);
+      const catOrder = ["platform", "camera", "ctd", "lander", "uvp", "hydrophone"];
+      const sortedCats = Object.keys(groups).sort((a,b) => {
+        const ia = catOrder.indexOf(a);
+        const ib = catOrder.indexOf(b);
+        if (ia === -1 && ib === -1) return a.localeCompare(b);
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
+
+      for (const cat of sortedCats) {
+        const groupDiv = document.createElement("div");
+        groupDiv.className = "inst-category-group";
+
+        const title = document.createElement("div");
+        title.className = "inst-category-title";
+        title.textContent = cat.toUpperCase();
+        groupDiv.appendChild(title);
+
+        for (const inst of groups[cat]) {
+          const card = document.createElement("div");
+          card.className = "inst-card";
+
+          const titleRow = document.createElement("div");
+          titleRow.className = "inst-title-row";
+
+          const vis = document.createElement("div");
+          vis.className = "inst-visible-name";
+          vis.textContent = inst.visible_name_default || inst.name || inst.code;
+
+          const code = document.createElement("div");
+          code.className = "inst-code";
+          code.textContent = inst.code;
+
+          titleRow.appendChild(vis);
+          titleRow.appendChild(code);
+          card.appendChild(titleRow);
+
+          const meta = document.createElement("div");
+          meta.className = "inst-meta";
+          const manuModel = document.createElement("span");
+          manuModel.textContent = (inst.manufacturer || "??") + " · " + (inst.model || "model desconegut");
+          meta.appendChild(manuModel);
+
+          if (inst.serial_number) {
+            const sn = document.createElement("span");
+            sn.textContent = "SN " + inst.serial_number;
+            meta.appendChild(sn);
+          }
+
+          if (inst.project) {
+            const proj = document.createElement("span");
+            proj.textContent = "Projecte: " + inst.project;
+            meta.appendChild(proj);
+          }
+
+          if (inst.mounted_on) {
+            const child = document.createElement("span");
+            child.textContent = "muntat sobre: " + inst.mounted_on;
+            meta.appendChild(child);
+          }
+
+          card.appendChild(meta);
+
+          const extraRow = document.createElement("div");
+          extraRow.style.display = "flex";
+          extraRow.style.flexWrap = "wrap";
+          extraRow.style.gap = "4px";
+          if (inst.attached_instruments && inst.attached_instruments.length) {
+            const ch = document.createElement("div");
+            ch.className = "chip";
+            ch.innerHTML = "<small>porta</small> " + inst.attached_instruments.length + " instruments";
+            extraRow.appendChild(ch);
+          }
+          if (inst.interfaces && inst.interfaces.length && inst.interfaces.length > 1) {
+            const ch2 = document.createElement("div");
+            ch2.className = "chip";
+            ch2.innerHTML = "<small>multi-interfície</small> " + inst.interfaces.length + " connexions";
+            extraRow.appendChild(ch2);
+          }
+          if (extraRow.children.length) card.appendChild(extraRow);
+
+          if (inst.deployment) {
+            const loc = document.createElement("div");
+            loc.className = "inst-location";
+            const d = inst.deployment;
+            let txt = d.location_label || "";
+            if (d.platform_type || d.platform_id) {
+              txt += (txt ? " — " : "") + (d.platform_type || "") + (d.platform_id ? " · " + d.platform_id : "");
+            }
+            if (d.position && (d.position.lat_deg || d.position.lon_deg)) {
+              txt += " · (" + (d.position.lat_deg ?? "??") + ", " + (d.position.lon_deg ?? "??") + ")";
+            }
+            loc.textContent = txt;
+            card.appendChild(loc);
+          }
+
+          groupDiv.appendChild(card);
+        }
+
+        container.appendChild(groupDiv);
+      }
+    }
+
+    function createPortsView(portsCfg, portsLimits, catalog) {
+      const container = document.getElementById("ports-view");
+      container.innerHTML = "";
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      const headers = ["Port", "Instrument", "Categoria", "Mode + acció", "Protocol", "Driver / Notes"];
+      for (const h of headers) {
+        const th = document.createElement("th");
+        th.textContent = h;
+        headRow.appendChild(th);
+      }
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      const ports = portsCfg.ports || {};
+      const limits = (portsLimits && portsLimits.ports) || {};
+      const instByCode = {};
+      if (catalog && catalog.instruments) {
+        for (const i of catalog.instruments) instByCode[i.code] = i;
+      }
+
+      const sortedPortIds = Object.keys(ports).sort((a,b) => parseInt(a,10)-parseInt(b,10));
+      for (const pid of sortedPortIds) {
+        const cfg = ports[pid];
+        const lim = limits[pid] || {};
+        const row = document.createElement("tr");
+
+        const tdPort = document.createElement("td");
+        tdPort.textContent = pid;
+        row.appendChild(tdPort);
+
+        const tdInst = document.createElement("td");
+        const instCode = cfg.instrument || "—";
+        const inst = instByCode[instCode];
+        const line1 = document.createElement("div");
+        line1.textContent = cfg.visible_name || (inst && inst.visible_name_default) || "—";
+        const line2 = document.createElement("div");
+        line2.className = "small-mono";
+        line2.textContent = instCode;
+        tdInst.appendChild(line1);
+        tdInst.appendChild(line2);
+        row.appendChild(tdInst);
+
+        const tdCat = document.createElement("td");
+        tdCat.textContent = cfg.category || (inst && inst.category) || "—";
+        row.appendChild(tdCat);
+
+        const tdMode = document.createElement("td");
+        tdMode.className = "mode-badge";
+        const chip = document.createElement("span");
+        chip.className = "mode-chip";
+        const dot = document.createElement("span");
+        dot.className = "mode-dot";
+        chip.appendChild(dot);
+        const modeText = document.createElement("span");
+        modeText.textContent = cfg.default_mode || "—";
+        chip.appendChild(modeText);
+        tdMode.appendChild(chip);
+
+        const actionDiv = document.createElement("div");
+        actionDiv.style.fontSize = "0.7rem";
+        actionDiv.style.color = "#fbbf24";
+        const action = lim.action || "LOG_ONLY";
+        actionDiv.textContent = "Acció: " + action;
+        tdMode.appendChild(actionDiv);
+        row.appendChild(tdMode);
+
+        const tdProto = document.createElement("td");
+        const p = cfg.protocol || {};
+        if (p.kind === "ip") {
+          const chipP = document.createElement("span");
+          chipP.className = "proto-chip";
+          let label = (p.scheme || "ip");
+          if (p.host || p.port) {
+            label += " · " + (p.host || "host?") + ":" + (p.port || "port?");
+          }
+          chipP.innerHTML = "<span class='small-mono'>" + label + "</span>";
+          tdProto.appendChild(chipP);
+        } else if (p.kind === "serial") {
+          const chipP = document.createElement("span");
+          chipP.className = "proto-chip";
+          chipP.innerHTML = "<span class='small-mono'>" + (p.bus || "serial") + "</span>" +
+                            "<span class='small-mono'>" + (p.device || "/dev/tty?") + "</span>";
+          tdProto.appendChild(chipP);
+        } else {
+          tdProto.textContent = "—";
+        }
+        row.appendChild(tdProto);
+
+        const tdDrv = document.createElement("td");
+        const drv = document.createElement("div");
+        drv.className = "small-mono";
+        drv.textContent = cfg.driver || "—";
+        tdDrv.appendChild(drv);
+        if (cfg.meta && cfg.meta.config_owner) {
+          const info = document.createElement("div");
+          info.style.fontSize = "0.7rem";
+          info.textContent = "config: " + cfg.meta.config_owner;
+          tdDrv.appendChild(info);
+        }
+        if (cfg.params && cfg.params.attached_instruments && cfg.params.attached_instruments.length) {
+          const info2 = document.createElement("div");
+          info2.style.fontSize = "0.7rem";
+          info2.textContent = "porta " + cfg.params.attached_instruments.length + " instruments";
+          tdDrv.appendChild(info2);
+        }
+        row.appendChild(tdDrv);
+
+        tbody.appendChild(row);
+      }
+
+      table.appendChild(tbody);
+      container.appendChild(table);
+    }
+
+    function setYamlBlocks(catText, portsText, limitsText) {
+      document.getElementById("yaml-catalog").textContent = catText.trim();
+      document.getElementById("yaml-ports").textContent = portsText.trim();
+      document.getElementById("yaml-limits").textContent = limitsText.trim();
+    }
+
+    Promise.all([
+      fetch("instruments_catalog.yaml").then(r => r.text()),
+      fetch("ports_config.yaml").then(r => r.text()),
+      fetch("ports_limits.yaml").then(r => r.text())
+    ]).then(([catText, portsText, limitsText]) => {
+      setYamlBlocks(catText, portsText, limitsText);
+      const catalog = jsyaml.load(catText);
+      const portsCfg = jsyaml.load(portsText);
+      const portsLimits = jsyaml.load(limitsText);
+      createCatalogView(catalog);
+      createPortsView(portsCfg, portsLimits, catalog);
+    }).catch
+  </script>
+</body>
+</html>

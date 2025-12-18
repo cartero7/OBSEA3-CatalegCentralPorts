@@ -1,0 +1,96 @@
+ports:
+  '1':
+    instrument: PLATFORM_CAM_HUB1
+    visible_name: "Port 1 · Hub de càmeres"
+    category: platform
+    default_mode: 48V
+
+    driver: poe_switch_hub
+    protocol:
+      kind: ip
+      host: 192.168.1.10
+      port: 161
+      scheme: snmp
+
+    params:
+      description: "Aquest port alimenta un switch PoE amb 3 càmeres connectades."
+      attached_instruments:
+        - CAM_IPC608_73DF_220
+        - CAM_IPC608_CD3F_110
+        - CAM_GUARD1_SN0003
+
+    meta:
+      config_owner: "carla"
+      last_modified_by: "carla"
+      notes: "Exemple de port que alimenta diverses càmeres via switch."
+
+  '2':
+    instrument: CTD1
+    visible_name: "Port 2 · CTD SBE37"
+    category: ctd
+    default_mode: 12V
+
+    driver: ctd_sbe37
+    protocol:
+      kind: serial
+      bus: rs232
+      device: /dev/ttyUSB0
+      baud: 9600
+      bytesize: 8
+      parity: N
+      stopbits: 1
+
+    params:
+      warmup_s: 5
+      sample_interval_s: 30
+
+    meta:
+      config_owner: "carla"
+      last_modified_by: "marc"
+      notes: "CTD principal node 20m"
+
+  '3':
+    instrument: LANDER_AC0D
+    visible_name: "Port 3 · Lander AC0D"
+    category: lander
+    default_mode: 24V
+
+    driver: lander_ac0d
+    protocol:
+      kind: serial
+      bus: rs485
+      device: /dev/ttyUSB1
+      baud: 115200
+
+    params:
+      warmup_s: 60
+      attached_instruments:
+        - UVP6_HF_0001
+        - CTD1
+
+    meta:
+      config_owner: "carla"
+      last_modified_by: "altri"
+      notes: "Lander amb UVP6 + CTD i Raspberry a dins."
+
+  '4':
+    instrument: HYDRO1
+    visible_name: "Port 4 · Hidròfon NAXYS"
+    category: hydrophone
+    default_mode: 48V
+
+    driver: hydro_naxys
+    protocol:
+      kind: ip
+      transport: udp
+      host: 192.168.1.60
+      port: 5000
+
+    params:
+      sample_rate_hz: 96000
+      gain_db: 20
+
+    meta:
+      config_owner: "carla"
+      last_modified_by: "carla"
+      notes: "Hidròfon Ethernet"

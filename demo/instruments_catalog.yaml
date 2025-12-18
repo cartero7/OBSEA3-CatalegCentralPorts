@@ -1,0 +1,213 @@
+instruments:
+  - code: CTD1
+    name: "SBE37SMP-SN47472-5496"
+    visible_name_default: "CTD SBE37 - fons 20m"
+    category: ctd
+    instrument_type_id: "CTD"
+    instrument_type_uri: "http://vocab.nerc.ac.uk/collection/L05/current/130"
+    manufacturer: "Sea-Bird Scientific"
+    model: "SBE 37 MicroCat SMP-CTP"
+    model_uri: "http://vocab.nerc.ac.uk/collection/L22/current/TOOL1457/"
+    serial_number: "37SMP47472-5496"
+    project: "OBSEA core"
+    deployment:
+      platform_type: obsea_node
+      platform_id: "OBSEA_MAIN"
+      fixed: true
+      location_label: "Node principal OBSEA"
+      position:
+        lat_deg: 41.181234
+        lon_deg: 1.752345
+        depth_m: 20.0
+        depth_ref: "seafloor"
+    notes: "CTD principal node OBSEA"
+
+  - code: PLATFORM_CAM_HUB1
+    name: "OBSEA_CAM_HUB1"
+    visible_name_default: "Hub càmeres port 1"
+    category: platform
+    manufacturer: "Generic"
+    model: "PoE switch submergit"
+    project: "OBSEA core"
+    deployment:
+      platform_type: obsea_node
+      platform_id: "OBSEA_MAIN"
+      fixed: true
+      location_label: "Hub de càmeres alimentat pel port 1"
+      position:
+        lat_deg: 41.181200
+        lon_deg: 1.752300
+        depth_m: 20.0
+        depth_ref: "seafloor"
+    attached_instruments:
+      - CAM_IPC608_73DF_220
+      - CAM_IPC608_CD3F_110
+      - CAM_GUARD1_SN0003
+    notes: "Aquest instrument 'plataforma' representa que el port 1 alimenta 3 càmeres a través d'un switch PoE."
+
+  - code: CAM_IPC608_73DF_220
+    name: "IPC608_73DF_220"
+    visible_name_default: "Càmera Linovision 4K #1"
+    category: camera
+    instrument_type_id: "cameras"
+    instrument_type_uri: "http://vocab.nerc.ac.uk/collection/L05/current/311"
+    manufacturer: "LINOVISION"
+    model: "IPC608UW-10"
+    serial_number: "IPC60820231216AAWRAY2564327"
+    project: "OBSEA core"
+    mounted_on: "PLATFORM_CAM_HUB1"
+    deployment:
+      platform_type: obsea_node
+      platform_id: "OBSEA_MAIN"
+      fixed: true
+      location_label: "Plataforma OBSEA, costat est"
+      position:
+        lat_deg: 41.181210
+        lon_deg: 1.752310
+        depth_m: 20.0
+        depth_ref: "seafloor"
+    interfaces:
+      - id: video_main
+        kind: ip
+        role: video
+        scheme: rtsp
+        host: 192.168.1.50
+        port: 554
+        path: /stream1
+      - id: video_backup
+        kind: ip
+        role: video
+        scheme: rtsp
+        host: 192.168.1.51
+        port: 554
+        path: /stream2
+      - id: control_web
+        kind: ip
+        role: control
+        scheme: http
+        host: 192.168.1.50
+        port: 80
+      - id: onvif
+        kind: ip
+        role: discovery
+        scheme: onvif
+        host: 192.168.1.50
+        port: 8899
+    notes: "Exemple d'instrument amb múltiples IP/protocols: vídeo principal, vídeo backup, web de configuració i ONVIF."
+
+  - code: CAM_IPC608_CD3F_110
+    name: "IPC608_CD3F_110"
+    visible_name_default: "Càmera Linovision 4K #2"
+    category: camera
+    instrument_type_id: "cameras"
+    instrument_type_uri: "http://vocab.nerc.ac.uk/collection/L05/current/311"
+    manufacturer: "LINOVISION"
+    model: "IPC608UW-10"
+    serial_number: "IPC60820230423AAWRAA4072176"
+    project: "OBSEA core"
+    mounted_on: "PLATFORM_CAM_HUB1"
+    deployment:
+      platform_type: obsea_node
+      platform_id: "OBSEA_MAIN"
+      fixed: true
+      location_label: "Plataforma OBSEA, costat oest"
+      position:
+        lat_deg: 41.181215
+        lon_deg: 1.752305
+        depth_m: 20.0
+        depth_ref: "seafloor"
+    notes: "Segona càmera Linovision connectada al mateix hub del port 1."
+
+  - code: CAM_GUARD1_SN0003
+    name: "Guard1-SN0003"
+    visible_name_default: "Càmera Guard1 SN0003"
+    category: camera
+    instrument_type_id: "cameras"
+    instrument_type_uri: "http://vocab.nerc.ac.uk/collection/L05/current/311"
+    manufacturer: "TOBEFILLED"
+    model: "Guard1"
+    serial_number: "0003"
+    project: "OBSEA core"
+    mounted_on: "PLATFORM_CAM_HUB1"
+    deployment:
+      platform_type: obsea_node
+      platform_id: "OBSEA_MAIN"
+      fixed: true
+      location_label: "Càmera Guard1 a la base del node"
+      position:
+        lat_deg: 41.181220
+        lon_deg: 1.752320
+        depth_m: 20.0
+        depth_ref: "seafloor"
+    notes: "Tercera càmera del hub del port 1."
+
+  - code: LANDER_AC0D
+    name: "LANDER_AC0D"
+    visible_name_default: "Lander AC0D"
+    category: lander
+    manufacturer: "CNRS/UPC"
+    model: "Lander UVP6 AC0D"
+    project: "ANERIS"
+    deployment:
+      platform_type: lander
+      platform_id: "LANDER_AC0D"
+      fixed: false
+      location_label: "Lander AC0D amb trajectòria pròpia"
+      position:
+        lat_deg: 41.1810
+        lon_deg: 1.7520
+        depth_m: 80.0
+        depth_ref: "seafloor"
+      mobile:
+        trajectory_source: "AC0D_nav"
+        comment: "La posició exacta ve del sistema de navegació de la plataforma."
+    attached_instruments:
+      - UVP6_HF_0001
+      - CTD1
+    notes: "Exemple de plataforma mòbil (lander) que porta diversos sensors a dins."
+
+  - code: UVP6_HF_0001
+    name: "UVP6_HF-SN0001"
+    visible_name_default: "UVP6 HF"
+    category: uvp
+    instrument_type_id: "unknown"
+    instrument_type_uri: "https://vocab.nerc.ac.uk/collection/L05/current/999"
+    manufacturer: "CNRS"
+    model: "UVP6-HF"
+    serial_number: "0001"
+    project: "ANERIS"
+    mounted_on: "LANDER_AC0D"
+    deployment:
+      platform_type: lander
+      platform_id: "LANDER_AC0D"
+      fixed: false
+      location_label: "UVP6 muntat al lander AC0D"
+      position:
+        lat_deg: 41.1810
+        lon_deg: 1.7520
+        depth_m: 80.0
+        depth_ref: "seafloor"
+    notes: "Sensor UVP6, fill del lander AC0D."
+
+  - code: HYDRO1
+    name: "NAXYS-SN0010"
+    visible_name_default: "Hidròfon NAXYS"
+    category: hydrophone
+    instrument_type_id: "hydrophone"
+    instrument_type_uri: "http://vocab.nerc.ac.uk/collection/L05/current/369"
+    manufacturer: "NAXYS"
+    model: "NAXYS Ethernet Hydrophone 02345"
+    model_uri: "http://vocab.nerc.ac.uk/collection/L22/current/TOOL1593/"
+    serial_number: "0010"
+    project: "OBSEA core"
+    deployment:
+      platform_type: obsea_node
+      platform_id: "OBSEA_MAIN"
+      fixed: true
+      location_label: "Hidròfon plataforma OBSEA"
+      position:
+        lat_deg: 41.18122
+        lon_deg: 1.75231
+        depth_m: 20.0
+        depth_ref: "seafloor"
+    notes: "Hidròfon Ethernet NAXYS"
